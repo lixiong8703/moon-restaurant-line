@@ -109,17 +109,47 @@
  *     + bill coverage, and just-eaten voice win the bracket.
  *
  * Champion:   C18 — I ate on the Moon last night and can report the food is grey, the service is silent, and the bill is the only thing with any weight here.
- * Runner-up:  C20 — Book the window seat, skip everything on the menu, and admire the Earth, because the Moon's kitchen has one ingredient and it is the floor.
+ * Bracket runner-up (reference only): C20 — Book the window seat, skip everything on the menu, and admire the Earth, because the Moon's kitchen has one ingredient and it is the floor.
+ * Second choice (by tournament record): C06 — Jacket required, helmet mandatory, and after three hours in a spacesuit I can confirm the food tastes exactly like the room smells: of nothing.
  *
  * R2 revision (second write of this file): added a terminal-period guard
  * to gate() below, so a future rewrite that drops the closing full stop
  * (leaving the "one sentence" unfinished) is rejected instead of
  * silently shipping. The ENTRY constant itself is untouched.
- * Note on the runner-up label: C20 reached the final on one win (vs C19)
- * plus two byes, so its "runner-up" tag is bracket luck, not a strength
- * ranking. By tournament record the more credible SECOND CHOICE is C06
- * (beat C05, C07, C04 — three wins — before losing the semi-final to
- * C18); if a replacement champion is ever needed, C06 is the pick.
+ * R4 revision (third write of this file): strengthened the single-sentence
+ * guard in gate() (N-1: also rejects lowercase continuations, no-space
+ * ".X", and "!"/"?" new sentences); corrected the runner-up record to
+ * three byes and formal second choice C06 (S-2); recorded the bye rule
+ * and the C13/C15 numbering gap (N-2); recorded the S-1 rating decision
+ * (champion kept, V5 left for coordinator verification). The ENTRY
+ * constant itself is untouched.
+ * Note on the runner-up label (S-2, fixed R4): C20 reached the final on
+ * one win (vs C19) plus THREE byes (R2, R3, semi-final), so its
+ * "runner-up" tag is bracket luck, not a strength ranking. The formal
+ * SECOND CHOICE is C06 (beat C05, C07, C04 — three wins — before losing
+ * the semi-final to C18); if a replacement champion is ever needed, C06
+ * is the pick. Bye rule for this bracket, now recorded: in any odd round
+ * the last-listed unpaired candidate takes the bye (that was C20 in R2,
+ * R3 and the semi-final). Future brackets must state the bye rule
+ * (rotation / seed / bracket order) before play.
+ * Numbering (N-2, fixed R4): C13 and C15 were never assigned in the
+ * surviving pool record — R2 logged no reason and no text survives for
+ * them. The numbers are kept as stable IDs; the pool is 18 verified
+ * entries, none missing from the count.
+ * Criterion 3 / rating (S-1, decided R4): five variants with an explicit
+ * rating were tested against C18 (V1 "One star:" opener — drops the Moon
+ * anchor entirely, fails crit 1; V2 "last night: one star — ..." — keeps
+ * the tail but breaks the "can report" frame and the triplet rhythm with
+ * colon + em dash, a crit-5 cost for a crit-3 gain that never decided
+ * any match; V3 mid-triplet parenthetical and V4 appended "one star out
+ * of five" both displace or dilute the weight punch). V5 — "and can
+ * report one star: the food is grey, ..." (147 chars / 147 bytes / 31
+ * words, hand-counted, NOT script-verified) — is the only variant that
+ * clears the bar on paper, but adopting it needs a script recount, two
+ * verified runs and a new commit, none of which R4 could execute (see
+ * SHORT-REVIEW.md §8). Champion C18 is therefore kept unchanged; V5 is
+ * recorded there for the coordinator to verify-and-adopt before the
+ * deadline if an executable environment is available.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -146,8 +176,16 @@ function gate(entry: string): void {
   if (chars < 1 || chars > 240) {
     throw new Error(`gate fail: char count ${chars} outside 1-240`);
   }
-  // One sentence: no sentence-terminating period followed by a new sentence.
-  if (/\.\s+[A-Z]/.test(entry)) {
+  // One sentence: no sentence-terminating punctuation followed by a new
+  // sentence, in any of its shapes (N-1): "X. Y" in either case, "X.Y"
+  // with no space, and "X! Y" / "X? Y". (A decimal such as "1.3" is not
+  // caught: no space follows its period, and the digit is not a letter.)
+  if (
+    /\.\s+\S/.test(entry) ||
+    /\.[A-Z]/.test(entry) ||
+    /[!?]\s+\S/.test(entry) ||
+    /[!?][A-Z]/.test(entry)
+  ) {
     throw new Error("gate fail: entry must be a single sentence");
   }
   // The single sentence must end with its closing full stop.
